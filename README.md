@@ -1,4 +1,4 @@
-# brixon-lead-qualifier
+# lead-qualifier
 
 A lead arrives through a form, gets qualified, lands in the CRM, and triggers an
 email with a human approval in the middle and a test that proves rule changes
