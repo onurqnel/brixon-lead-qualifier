@@ -42,34 +42,6 @@ Form ─► Fetch rules.json ─► Deterministic rules ──► decided? ─�
 | Every record is stamped with `rules_version` + `decided_by` | Any decision can be traced to the logic that made it. |
 | User-supplied text is HTML-escaped before it enters an email | The form is public, so the `message` field is treated as hostile. |
 
-## What it demonstrates
-
-- **Automation / integration engineering:** a 21-node n8n workflow driving three third-party REST APIs directly, with idempotent writes, a human-approval wait state and a dead-letter path.
-- **Reliability engineering:** six real production failures are documented in [docs/RUNBOOK.md](docs/RUNBOOK.md). The most important finding is that **the chain can lose a lead without turning a single node red.**
-- **Applied AI:** LLM used as a bounded fallback, with schema validation, `temperature: 0`, and a defined behaviour for every failure mode. Switching model providers after three outages changed the decision logic by **zero lines**.
-- **Testing:** an end-to-end canary that asserts on observable system state rather than on node status.
-
-## Repository layout
-
-```
-.
-├── README.md
-├── rules.json                    Qualification rules (versioned). Fetched live by the workflow.
-├── workflows/
-│   ├── lead-qualify-chain.json   The pipeline (n8n export)
-│   └── propagation-canary.json   The test that verifies rule changes reached production
-├── docs/
-│   ├── RUNBOOK.md                Operating guide, known failures, explicit non-goals
-│   └── images/
-└── LICENSE
-```
-
-`rules.json` stays at the repo root on purpose. The workflows fetch it from its raw GitHub URL, so moving it would break a running deployment.
-
-## My role
-
-Sole designer and builder: pipeline design, rules model, LLM prompt and validation, API integrations, the canary test, and the runbook, including diagnosing each of the failures it documents.
-
 ## Running it
 
 **Prerequisites:** Docker, an n8n instance, and accounts for Attio, Brevo and Google AI (Gemini).
@@ -80,12 +52,6 @@ Sole designer and builder: pipeline design, rules model, LLM prompt and validati
 4. Replace the placeholders in the workflow code nodes with your own values: `leads@example.com` (verified Brevo sender), `reviewer@example.com` (who approves leads), and the sender name in *Build Followup Email*.
 5. Point the `Fetch Rules` node (in the chain) and `Read Expected Version` node (in the canary) at the raw URL of **your** copy of `rules.json`.
 6. Update the form URL in the canary's `Submit Canary Lead` node to your instance, then run the canary.
-
-To change qualification behaviour, edit `rules.json`, bump `rules_version`, and run the canary. See the [runbook](docs/RUNBOOK.md#changing-the-rules).
-
-## Known limits
-
-Documented in the [runbook](docs/RUNBOOK.md): no company enrichment, no deleting or merging CRM records, and form field order is a dependency.
 
 ## License
 
